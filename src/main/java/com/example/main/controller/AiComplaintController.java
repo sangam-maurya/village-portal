@@ -21,6 +21,6 @@ public class AiComplaintController {
 
     @PostMapping("/ask")
     public String askGemini(@RequestParam String prompt) {
-        return aiComplaintService.testGemini(prompt);
+        return aiComplaintService.chat(prompt);
     }
 }
