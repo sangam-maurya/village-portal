@@ -5,6 +5,8 @@ import com.example.main.service.Interface.NewsService;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
@@ -19,8 +21,11 @@ import java.util.List;
 @RequestMapping("/api/v1/news")
 public class NewsController {
 
+    private static final Logger logger = LoggerFactory.getLogger(NewsController.class);
+
     private final NewsService newsService;
     private final ObjectMapper objectMapper;
+
     public NewsController(NewsService newsService, ObjectMapper objectMapper) {
         this.newsService = newsService;
         this.objectMapper = objectMapper;
@@ -40,7 +45,11 @@ public class NewsController {
             @RequestPart(value = "newsImage", required = false) MultipartFile newsImage)
             throws Exception {
 
+        logger.info("Received request to create news");
+
         NewsDto newsDto = objectMapper.readValue(newsDtoJson, NewsDto.class);
+
+        logger.info("News DTO parsed successfully. Image attached: {}", newsImage != null && !newsImage.isEmpty());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(newsService.createNews(newsDto, newsImage));
@@ -49,12 +58,16 @@ public class NewsController {
     @GetMapping("/admin/news")
     public ResponseEntity<List<NewsDto>> getAllNews() {
 
+        logger.info("Received request to fetch all news");
+
         return ResponseEntity.ok(newsService.getAllNews());
     }
 
     @GetMapping("/admin/news/{id}")
     public ResponseEntity<NewsDto> getNewsById(
             @PathVariable long id) {
+
+        logger.info("Received request to fetch news with ID: {}", id);
 
         return ResponseEntity.ok(newsService.getNewsById(id));
     }
@@ -64,6 +77,8 @@ public class NewsController {
             @PathVariable long id,
             @RequestBody NewsDto newsDto) {
 
+        logger.info("Received request to update news with ID: {}", id);
+
         return ResponseEntity.ok(
                 newsService.updateNews(newsDto, id));
     }
@@ -72,12 +87,19 @@ public class NewsController {
     public ResponseEntity<Void> deleteNews(
             @PathVariable long id) {
 
+        logger.info("Received request to delete news with ID: {}", id);
+
         newsService.deleteNews(id);
+
+        logger.info("News deleted successfully with ID: {}", id);
+
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/news")
     public ResponseEntity<List<NewsDto>> getPublicNews() {
+
+        logger.info("Received request to fetch published public news");
 
         return ResponseEntity.ok(newsService.getPublishedNews());
     }

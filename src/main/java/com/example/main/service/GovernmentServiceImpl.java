@@ -8,11 +8,17 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 
 @Service
 @Transactional
 public class GovernmentServiceImpl implements GovernmentService {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(GovernmentServiceImpl.class);
 
     private final GovernmentServiceRepository repository;
     private final ModelMapper modelMapper;
@@ -26,6 +32,9 @@ public class GovernmentServiceImpl implements GovernmentService {
 
     @Override
     public GovernmentServiceDto create(GovernmentServiceDto dto) {
+
+        logger.info("Creating government service");
+
         validate(dto);
 
         GovernmentServiceEntity entity =
@@ -35,20 +44,27 @@ public class GovernmentServiceImpl implements GovernmentService {
 
         GovernmentServiceEntity saved = repository.save(entity);
 
+        logger.info("Government service created successfully. ID: {}", saved.getId());
+
         return modelMapper.map(saved, GovernmentServiceDto.class);
     }
 
     @Override
     public GovernmentServiceDto update(Long id, GovernmentServiceDto dto) {
 
+        logger.info("Updating government service with ID: {}", id);
+
         if (dto == null) {
+            logger.warn("Update request body cannot be null");
             throw new IllegalArgumentException("Request body cannot be null");
         }
 
         GovernmentServiceEntity entity = repository.findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Government service not found: " + id));
+                .orElseThrow(() -> {
+                    logger.warn("Government service not found with ID: {}", id);
+                    return new IllegalArgumentException(
+                            "Government service not found: " + id);
+                });
 
         // Title: nayi value aayi to update, warna purani value rahegi
         if (dto.getTitle() != null && !dto.getTitle().isBlank()) {
@@ -90,23 +106,34 @@ public class GovernmentServiceImpl implements GovernmentService {
 
         GovernmentServiceEntity updated = repository.save(entity);
 
+        logger.info("Government service updated successfully. ID: {}", id);
+
         return modelMapper.map(updated, GovernmentServiceDto.class);
     }
 
-
     @Override
     public void delete(Long id) {
+
+        logger.info("Deleting government service with ID: {}", id);
+
         GovernmentServiceEntity entity = repository.findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Government service not found: " + id));
+                .orElseThrow(() -> {
+                    logger.warn("Government service not found with ID: {}", id);
+                    return new IllegalArgumentException(
+                            "Government service not found: " + id);
+                });
 
         repository.delete(entity);
+
+        logger.info("Government service deleted successfully. ID: {}", id);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<GovernmentServiceDto> getPublishedServices() {
+
+        logger.info("Fetching all published government services");
+
         return repository.findByPublishedTrueOrderByTitleAsc()
                 .stream()
                 .map(entity ->
@@ -117,6 +144,9 @@ public class GovernmentServiceImpl implements GovernmentService {
     @Override
     @Transactional(readOnly = true)
     public List<GovernmentServiceDto> getPublishedByCategory(String category) {
+
+        logger.info("Fetching published government services by category: {}", category);
+
         return repository
                 .findByPublishedTrueAndCategoryIgnoreCaseOrderByTitleAsc(category)
                 .stream()
@@ -128,32 +158,45 @@ public class GovernmentServiceImpl implements GovernmentService {
     @Override
     @Transactional(readOnly = true)
     public GovernmentServiceDto getPublishedById(Long id) {
+
+        logger.info("Fetching published government service by ID: {}", id);
+
         GovernmentServiceEntity entity = repository.findById(id)
                 .filter(GovernmentServiceEntity::isPublished)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Published service not found: " + id));
+                .orElseThrow(() -> {
+                    logger.warn("Published government service not found. ID: {}", id);
+                    return new IllegalArgumentException(
+                            "Published service not found: " + id);
+                });
 
         return modelMapper.map(entity, GovernmentServiceDto.class);
     }
 
     private void setDefaultLocation(GovernmentServiceEntity entity) {
+
+        logger.debug("Setting default government service location");
+
         entity.setState("Uttar Pradesh");
         entity.setDistrict("Jaunpur");
         entity.setTehsil("Badlapur");
     }
 
     private void validate(GovernmentServiceDto dto) {
+
+        logger.debug("Validating government service request");
+
         if (dto == null
                 || dto.getTitle() == null || dto.getTitle().isBlank()
                 || dto.getCategory() == null || dto.getCategory().isBlank()
                 || dto.getDescription() == null
                 || dto.getDescription().isBlank()) {
+            logger.warn("Government service validation failed: Required fields missing");
             throw new IllegalArgumentException(
                     "Title, category and description are required");
         }
 
         if (dto.getTitle().trim().length() > 150) {
+            logger.warn("Government service validation failed: Title exceeds 150 characters");
             throw new IllegalArgumentException(
                     "Title must not exceed 150 characters");
         }
@@ -162,8 +205,11 @@ public class GovernmentServiceImpl implements GovernmentService {
 
         if (url != null && !url.isBlank()
                 && !url.matches("^https?://.+")) {
+            logger.warn("Government service validation failed: Invalid official URL");
             throw new IllegalArgumentException(
                     "Official URL must start with http:// or https://");
         }
+
+        logger.debug("Government service validation successful");
     }
 }

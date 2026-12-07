@@ -60,7 +60,6 @@ public SecurityFilterChain securityFilterChain(HttpSecurity security) throws Exc
                         "/api/v1/admin/login",
                         "/api/v1/admin/logout" ,
                         "/api/v1/verification/**",
-                        "/api/ai/**",
                         "/api/ai/cloudflare/**"
                         // ✅ logout allow
                 ).permitAll()
@@ -90,6 +89,7 @@ public SecurityFilterChain securityFilterChain(HttpSecurity security) throws Exc
                         .requestMatchers("/api/v1/news/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/schema/**").hasRole("ADMIN")
                         .requestMatchers("/api/v2/village/ai-usage/**").hasRole("ADMIN")
+                .requestMatchers("/api/ai/**").hasAnyRole("USER" , "ADMIN")
                 .anyRequest().authenticated()
         );
     return security.build();
