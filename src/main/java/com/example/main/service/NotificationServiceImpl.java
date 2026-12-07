@@ -1,4 +1,3 @@
-
 package com.example.main.service;
 
 import com.example.main.Excepction.ResourceNotFound;
@@ -13,11 +12,17 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 
 @Service
 @Transactional
 public class NotificationServiceImpl implements NotificationService {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(NotificationServiceImpl.class);
 
     private final NotificationRepository notificationRepository;
     private final VillageUserSignupRepository userRepository;
@@ -35,6 +40,9 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional(readOnly = true)
     public List<NotificationDto> getMyNotifications(String username) {
+
+        logger.info("Fetching notifications for user: {}", username);
+
         VillageUserSignup user = getUser(username);
 
         return notificationRepository
@@ -48,6 +56,9 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional(readOnly = true)
     public long getUnreadCount(String username) {
+
+        logger.info("Fetching unread notification count for user: {}", username);
+
         VillageUserSignup user = getUser(username);
 
         return notificationRepository.countByUserAndReadFalse(user);
@@ -55,31 +66,48 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public NotificationDto markAsRead(Long notificationId, String username) {
+
+        logger.info("Marking notification as read. Notification ID: {}, User: {}",
+                notificationId, username);
+
         VillageUserSignup user = getUser(username);
 
         Notification notification = notificationRepository
                 .findById(notificationId)
                 .filter(item -> item.getUser().getId().equals(user.getId()))
-                .orElseThrow(() ->
-                        new ResourceNotFound(
-                                "Notification not found with id: " + notificationId));
+                .orElseThrow(() -> {
+                    logger.warn("Notification not found or unauthorized. ID: {}, User: {}",
+                            notificationId, username);
+                    return new ResourceNotFound(
+                            "Notification not found with id: " + notificationId);
+                });
 
         notification.setRead(true);
 
         Notification savedNotification =
                 notificationRepository.save(notification);
 
+        logger.info("Notification marked as read successfully. ID: {}", notificationId);
+
         return mapper.map(savedNotification, NotificationDto.class);
     }
 
     private VillageUserSignup getUser(String username) {
+
+        logger.debug("Fetching user details for username: {}", username);
+
         return userRepository.findByUsername(username)
-                .orElseThrow(() ->
-                        new ResourceNotFound("User not found: " + username));
+                .orElseThrow(() -> {
+                    logger.warn("User not found: {}", username);
+                    return new ResourceNotFound("User not found: " + username);
+                });
     }
 
     @Override
     public void markAllAsRead(String username) {
+
+        logger.info("Marking all notifications as read for user: {}", username);
+
         VillageUserSignup user = getUser(username);
 
         List<Notification> notifications =
@@ -88,6 +116,9 @@ public class NotificationServiceImpl implements NotificationService {
         notifications.forEach(notification -> notification.setRead(true));
 
         notificationRepository.saveAll(notifications);
+
+        logger.info("All unread notifications marked as read for user: {}. Count: {}",
+                username, notifications.size());
     }
 
 }

@@ -1,8 +1,9 @@
-
 package com.example.main.service;
 
 import com.example.main.entity.AIUsageLog;
 import com.example.main.reposetry.AIUsageLogRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -10,6 +11,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class AIUsageLogService {
+
+    private static final Logger logger = LoggerFactory.getLogger(AIUsageLogService.class);
 
     private final AIUsageLogRepository repository;
 
@@ -19,22 +22,38 @@ public class AIUsageLogService {
 
     // Save AI usage
     public AIUsageLog saveUsage(AIUsageLog usageLog) {
-        return repository.save(usageLog);
+        logger.info("Saving AI usage log");
+
+        AIUsageLog savedLog = repository.save(usageLog);
+
+        logger.info("AI usage log saved successfully");
+        return savedLog;
     }
 
     // Get all usage logs
     public List<AIUsageLog> getAllUsage() {
-        return repository.findAllByOrderByCreatedAtDesc();
+        logger.info("Fetching all AI usage logs");
+
+        List<AIUsageLog> logs = repository.findAllByOrderByCreatedAtDesc();
+
+        logger.info("Fetched {} AI usage logs", logs.size());
+        return logs;
     }
 
     // Get provider-wise usage logs
     public List<AIUsageLog> getUsageByProvider(String provider) {
-        return repository
+        logger.info("Fetching AI usage logs for provider: {}", provider);
+
+        List<AIUsageLog> logs = repository
                 .findByProviderIgnoreCaseOrderByCreatedAtDesc(provider);
+
+        logger.info("Fetched {} usage logs for provider: {}", logs.size(), provider);
+        return logs;
     }
 
     // Get provider-wise token summary
     public Map<String, Object> getUsageSummary() {
+        logger.info("Generating provider-wise AI usage summary");
 
         List<AIUsageLog> logs = repository.findAll();
 
@@ -101,6 +120,8 @@ public class AIUsageLogService {
 
             summary.put(entry.getKey(), providerSummary);
         }
+
+        logger.info("AI usage summary generated for {} providers", summary.size());
 
         return summary;
     }

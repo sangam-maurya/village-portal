@@ -1,4 +1,3 @@
-
 package com.example.main.service;
 
 import com.example.main.entity.VillageKnowledge;
@@ -7,6 +6,9 @@ import com.example.main.service.Interface.VillageKnowledgeService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -14,9 +16,11 @@ import java.util.Optional;
 public class VillageKnowledgeServiceImpl
         implements VillageKnowledgeService {
 
-    private final VillageKnowledgeRepository repository;
+    private static final Logger logger =
+            LoggerFactory.getLogger(VillageKnowledgeServiceImpl.class);
 
-    public VillageKnowledgeServiceImpl(
+    private final VillageKnowledgeRepository repository;
+     public VillageKnowledgeServiceImpl(
             VillageKnowledgeRepository repository) {
         this.repository = repository;
     }
@@ -24,33 +28,42 @@ public class VillageKnowledgeServiceImpl
     @Override
     public VillageKnowledge saveKnowledge(
             VillageKnowledge knowledge) {
+
+        logger.info("Saving village knowledge: {}", knowledge.getTitle());
         return repository.save(knowledge);
     }
 
     @Override
     public List<VillageKnowledge> getAllKnowledge() {
+        logger.info("Fetching all village knowledge");
         return repository.findAll();
     }
 
     @Override
     public Optional<VillageKnowledge> getKnowledgeById(Long id) {
+        logger.info("Fetching village knowledge by ID: {}", id);
         return repository.findById(id);
     }
 
     @Override
     public List<VillageKnowledge> getActiveKnowledge() {
+        logger.info("Fetching all active village knowledge");
         return repository.findByActiveTrue();
     }
 
     @Override
     public List<VillageKnowledge> getKnowledgeByCategory(
             String category) {
+
+        logger.info("Fetching active knowledge by category: {}", category);
         return repository
                 .findByCategoryIgnoreCaseAndActiveTrue(category);
     }
 
     @Override
     public List<VillageKnowledge> searchByTitle(String title) {
+
+        logger.info("Searching village knowledge by title: {}", title);
         return repository
                 .findByTitleContainingIgnoreCaseAndActiveTrue(title);
     }
@@ -58,6 +71,8 @@ public class VillageKnowledgeServiceImpl
     @Override
     public VillageKnowledge updateKnowledge(
             Long id, VillageKnowledge knowledge) {
+
+        logger.info("Updating village knowledge with ID: {}", id);
 
         VillageKnowledge existing = repository.findById(id)
                 .orElseThrow(() ->
@@ -75,16 +90,25 @@ public class VillageKnowledgeServiceImpl
 
     @Override
     public void deleteKnowledge(Long id) {
+
+        logger.info("Deleting village knowledge with ID: {}", id);
+
         if (!repository.existsById(id)) {
+            logger.warn("Village knowledge not found with ID: {}", id);
             throw new RuntimeException("Knowledge not found: " + id);
         }
 
         repository.deleteById(id);
+        logger.info("Village knowledge deleted successfully. ID: {}", id);
     }
+
     @Override
     public List<VillageKnowledge> searchRelevantKnowledge(String keyword) {
 
+        logger.info("Searching relevant village knowledge");
+
         if (keyword == null || keyword.isBlank()) {
+            logger.warn("Search keyword is empty or null");
             return List.of();
         }
 

@@ -1,4 +1,3 @@
-
 package com.example.main.service;
 
 import com.example.main.entity.AIUsageLog;
@@ -9,11 +8,17 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class CloudflareAIService {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(CloudflareAIService.class);
 
     private final RestClient restClient;
     private final String model;
@@ -25,13 +30,15 @@ public class CloudflareAIService {
             @Value("${cloudflare.ai.model}") String model,
             AIUsageLogService aiUsageLogService) {
 
-        System.out.println("Cloudflare Account ID loaded: "
-                + (accountId != null && !accountId.isBlank()));
+        logger.info("Initializing Cloudflare AI service");
 
-        System.out.println("Cloudflare Token loaded: "
-                + (apiToken != null && !apiToken.isBlank()));
+        logger.info("Cloudflare Account ID loaded: {}",
+                accountId != null && !accountId.isBlank());
 
-        System.out.println("Cloudflare Model loaded: " + model);
+        logger.info("Cloudflare Token loaded: {}",
+                apiToken != null && !apiToken.isBlank());
+
+        logger.info("Cloudflare Model loaded: {}", model);
 
         this.model = model;
         this.aiUsageLogService = aiUsageLogService;
@@ -50,11 +57,15 @@ public class CloudflareAIService {
                         MediaType.APPLICATION_JSON_VALUE
                 )
                 .build();
+
+        logger.info("Cloudflare AI service initialized successfully");
     }
 
     public String generateResponse(
             String systemInstruction,
             String message) {
+
+        logger.info("Cloudflare AI response generation started");
 
         long startTime = System.currentTimeMillis();
 
@@ -72,6 +83,8 @@ public class CloudflareAIService {
                 )
         );
 
+        logger.debug("Sending request to Cloudflare AI. Model: {}", model);
+
         JsonNode response = restClient.post()
                 .uri("/chat/completions")
                 .body(requestBody)
@@ -81,6 +94,8 @@ public class CloudflareAIService {
         if (response == null
                 || !response.has("choices")
                 || response.path("choices").isEmpty()) {
+
+            logger.error("Cloudflare returned an empty response");
 
             throw new RuntimeException(
                     "Cloudflare returned an empty response"
@@ -95,6 +110,9 @@ public class CloudflareAIService {
                 .asText();
 
         if (answer == null || answer.isBlank()) {
+
+            logger.error("Cloudflare returned an empty answer");
+
             throw new RuntimeException(
                     "Cloudflare returned an empty answer"
             );
@@ -118,6 +136,9 @@ public class CloudflareAIService {
         long responseTime =
                 System.currentTimeMillis() - startTime;
 
+        logger.info("Cloudflare AI response generated successfully in {} ms",
+                responseTime);
+
         // Save successful usage
         saveCloudflareUsage(
                 responseTime,
@@ -126,14 +147,9 @@ public class CloudflareAIService {
                 totalTokens
         );
 
-        System.out.println("CLOUDFLARE INPUT TOKENS: "
-                + inputTokens);
-
-        System.out.println("CLOUDFLARE OUTPUT TOKENS: "
-                + outputTokens);
-
-        System.out.println("CLOUDFLARE TOTAL TOKENS: "
-                + totalTokens);
+        logger.info("CLOUDFLARE INPUT TOKENS: {}", inputTokens);
+        logger.info("CLOUDFLARE OUTPUT TOKENS: {}", outputTokens);
+        logger.info("CLOUDFLARE TOTAL TOKENS: {}", totalTokens);
 
         return answer;
     }
@@ -158,6 +174,8 @@ public class CloudflareAIService {
             Long totalTokens) {
 
         try {
+            logger.debug("Saving Cloudflare AI usage details");
+
             AIUsageLog log = new AIUsageLog();
 
             log.setProvider("CLOUDFLARE");
@@ -171,15 +189,17 @@ public class CloudflareAIService {
 
             aiUsageLogService.saveUsage(log);
 
+            logger.info("Cloudflare AI usage saved successfully");
+
         } catch (Exception e) {
-            System.err.println(
-                    "CLOUDFLARE USAGE LOG FAILED: "
-                            + e.getMessage()
-            );
+            logger.error("CLOUDFLARE USAGE LOG FAILED: {}",
+                    e.getMessage(), e);
         }
     }
 
     public String testCloudflare() {
+
+        logger.info("Cloudflare AI connection test started");
 
         return generateResponse(
                 "You are a helpful AI assistant. Reply in simple Hindi.",
