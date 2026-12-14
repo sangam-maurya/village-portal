@@ -1,15 +1,20 @@
+
 package com.example.main.controllerTest;
 
 import com.example.main.Excepction.ResourceNotFound;
 import com.example.main.controller.VillageProblemController;
 import com.example.main.payload.VillageProblemDto;
+import com.example.main.payload.VillageProblemUpdateDto;
 import com.example.main.service.VillageProblemServiceImpl;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -32,11 +37,27 @@ class VillageProblemControllerTest {
     private VillageProblemController controller;
 
     private VillageProblemDto villageProblemDto;
+    private VillageProblemUpdateDto villageProblemUpdateDto;
 
     @BeforeEach
     void setUp() {
+
         villageProblemDto = new VillageProblemDto();
+        villageProblemDto.setId(1L);
+        villageProblemDto.setTitle("Road Repair");
+        villageProblemDto.setDescription("Road condition is very poor");
+        villageProblemDto.setCategory("Road");
+        villageProblemDto.setLocation("Village Main Road");
+        villageProblemDto.setPriority("HIGH");
+        villageProblemDto.setStatus("PENDING");
+        villageProblemDto.setReportedBy("testuser");
+
+        villageProblemUpdateDto = new VillageProblemUpdateDto();
+        villageProblemUpdateDto.setTitle("Updated Road Repair");
+        villageProblemUpdateDto.setPriority("HIGH");
     }
+
+    // CREATE PROBLEM
 
     @Test
     void createProblem_Success() {
@@ -49,9 +70,13 @@ class VillageProblemControllerTest {
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertNotNull(response.getBody());
+        assertEquals("Road Repair", response.getBody().getTitle());
 
-        verify(villageProblemService).createVillageProblem(villageProblemDto);
+        verify(villageProblemService)
+                .createVillageProblem(villageProblemDto);
     }
+
+    // GET ALL PROBLEMS
 
     @Test
     void getAllProblems_Success() {
@@ -63,7 +88,10 @@ class VillageProblemControllerTest {
                 controller.getAllProblems();
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
         assertEquals(1, response.getBody().size());
+
+        verify(villageProblemService).getAllVillageProblems();
     }
 
     @Test
@@ -78,6 +106,8 @@ class VillageProblemControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertTrue(response.getBody().isEmpty());
     }
+
+    // GET PROBLEM BY ID
 
     @Test
     void getProblemById_Success() {
@@ -96,7 +126,8 @@ class VillageProblemControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
 
-        verify(villageProblemService).getVillageProblemById(id, username);
+        verify(villageProblemService)
+                .getVillageProblemById(id, username);
     }
 
     @Test
@@ -114,22 +145,25 @@ class VillageProblemControllerTest {
                 controller.getProblemById(id, authentication));
     }
 
+    // UPDATE PROBLEM - PARTIAL UPDATE
+
     @Test
     void updateProblem_Success() {
 
         long id = 1L;
 
-        when(villageProblemService.updateVillageProblem(villageProblemDto, id))
+        when(villageProblemService.updateVillageProblem(
+                villageProblemUpdateDto, id))
                 .thenReturn(villageProblemDto);
 
         ResponseEntity<VillageProblemDto> response =
-                controller.updateProblem(id, villageProblemDto);
+                controller.updateProblem(id, villageProblemUpdateDto);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
 
         verify(villageProblemService)
-                .updateVillageProblem(villageProblemDto, id);
+                .updateVillageProblem(villageProblemUpdateDto, id);
     }
 
     @Test
@@ -137,12 +171,15 @@ class VillageProblemControllerTest {
 
         long id = 100L;
 
-        when(villageProblemService.updateVillageProblem(villageProblemDto, id))
+        when(villageProblemService.updateVillageProblem(
+                villageProblemUpdateDto, id))
                 .thenThrow(new ResourceNotFound("Problem not found"));
 
         assertThrows(ResourceNotFound.class, () ->
-                controller.updateProblem(id, villageProblemDto));
+                controller.updateProblem(id, villageProblemUpdateDto));
     }
+
+    // DELETE PROBLEM
 
     @Test
     void deleteProblem_Success() {
@@ -167,11 +204,14 @@ class VillageProblemControllerTest {
         long id = 100L;
 
         doThrow(new ResourceNotFound("Problem not found"))
-                .when(villageProblemService).deleteVillageProblem(id);
+                .when(villageProblemService)
+                .deleteVillageProblem(id);
 
         assertThrows(ResourceNotFound.class, () ->
                 controller.deleteProblem(id));
     }
+
+    // GET MY PROBLEMS
 
     @Test
     void getMyProblems_Success() {
@@ -187,9 +227,11 @@ class VillageProblemControllerTest {
                 controller.getMyProblems(authentication);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
         assertEquals(1, response.getBody().size());
 
-        verify(villageProblemService).getMyVillageProblems(username);
+        verify(villageProblemService)
+                .getMyVillageProblems(username);
     }
 
     @Test

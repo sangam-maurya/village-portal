@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Size;
 
 public class NewsDto {
 
+    private  Long id;
     @NotBlank(message = "News title is required")
     @Size(max = 200, message = "Title cannot exceed 200 characters")
     private String title;
@@ -67,5 +68,14 @@ public class NewsDto {
 
     public void setImageData(@Size(max = 2048, message = "Image URL cannot exceed 2048 characters") byte[] imageData) {
         this.imageData = imageData;
+    }
+
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 }

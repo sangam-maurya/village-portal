@@ -1,6 +1,7 @@
 package com.example.main.service.Interface;
 
 import com.example.main.payload.VillageProblemDto;
+import com.example.main.payload.VillageProblemUpdateDto;
 import org.springframework.security.core.Authentication;
 
 import java.util.List;
@@ -13,7 +14,7 @@ public interface VillageProblemService {
 
     VillageProblemDto getVillageProblemById(long id, String username);
 
-    VillageProblemDto updateVillageProblem(VillageProblemDto dto, long id);
+    VillageProblemDto updateVillageProblem(VillageProblemUpdateDto dto, long id);
 
     void deleteVillageProblem(long id);
 
