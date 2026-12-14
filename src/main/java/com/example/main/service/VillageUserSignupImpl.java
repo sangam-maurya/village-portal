@@ -1,12 +1,15 @@
 package com.example.main.service;
 
 import com.example.main.Excepction.ResourceNotFound;
+import com.example.main.entity.Notification;
 import com.example.main.entity.VillageUserSignup;
 import com.example.main.payload.TokenDto;
 import com.example.main.payload.VillageUserLoginDto;
 import com.example.main.payload.VillageUserSignupDto;
+import com.example.main.reposetry.NotificationRepository;
 import com.example.main.reposetry.VillageUserSignupRepository;
 import com.example.main.service.Interface.VillageUserSignupService;
+import jakarta.transaction.Transactional;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,15 +31,17 @@ public class VillageUserSignupImpl implements VillageUserSignupService {
     private final VillageUserSignupRepository villageUserSignupRepository;
     private final ModelMapper mapper;
     private final JwtService jwtService;
+    private  final NotificationRepository notificationRepository;
 
     public VillageUserSignupImpl(
             VillageUserSignupRepository villageUserSignupRepository,
             ModelMapper mapper,
-            JwtService jwtService) {
+            JwtService jwtService, NotificationRepository notificationRepository) {
 
         this.villageUserSignupRepository = villageUserSignupRepository;
         this.mapper = mapper;
         this.jwtService = jwtService;
+        this.notificationRepository = notificationRepository;
     }
 
     @Override
@@ -52,6 +57,7 @@ public class VillageUserSignupImpl implements VillageUserSignupService {
     }
 
     @Override
+    @Transactional
     public void deleteVillageUserSignup(long id) {
 
         log.info("Deleting user with id: {}", id);
@@ -60,7 +66,7 @@ public class VillageUserSignupImpl implements VillageUserSignupService {
                 villageUserSignupRepository.findById(id)
                         .orElseThrow(() ->
                                 new ResourceNotFound("id is not present " + id));
-
+        notificationRepository.deleteByUser_Id(id);
         villageUserSignupRepository.delete(villageUserSignup);
 
         log.info("User deleted successfully with id: {}", id);

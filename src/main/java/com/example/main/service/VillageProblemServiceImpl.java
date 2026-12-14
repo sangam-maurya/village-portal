@@ -4,6 +4,7 @@ package com.example.main.service;
 import com.example.main.Excepction.ResourceNotFound;
 import com.example.main.entity.VillageProblem;
 import com.example.main.payload.VillageProblemDto;
+import com.example.main.payload.VillageProblemUpdateDto;
 import com.example.main.reposetry.VillageProblemRepository;
 import com.example.main.service.Interface.VillageProblemService;
 import org.modelmapper.ModelMapper;
@@ -80,10 +81,11 @@ public class VillageProblemServiceImpl implements VillageProblemService {
         return mapper.map(problem, VillageProblemDto.class);
     }
 
+
     @Override
-    public VillageProblemDto updateVillageProblem(
-            VillageProblemDto dto, long id) {
-        log.info("Updating village problem with ID {}", id);
+    public VillageProblemDto updateVillageProblem(VillageProblemUpdateDto dto, long id) {
+
+        log.info("Partially updating village problem with ID {}", id);
 
         VillageProblem problem =
                 villageProblemRepository.findById(id)
@@ -91,27 +93,42 @@ public class VillageProblemServiceImpl implements VillageProblemService {
                                 new ResourceNotFound(
                                         "Problem not found with id " + id));
 
-        problem.setTitle(dto.getTitle());
-        problem.setDescription(dto.getDescription());
-        problem.setCategory(dto.getCategory());
-        problem.setLocation(dto.getLocation());
-        problem.setPriority(dto.getPriority());
+        // Update only fields that are provided
+        if (dto.getTitle() != null) {
+            problem.setTitle(dto.getTitle());
+        }
+
+        if (dto.getDescription() != null) {
+            problem.setDescription(dto.getDescription());
+        }
+
+        if (dto.getCategory() != null) {
+            problem.setCategory(dto.getCategory());
+        }
+
+        if (dto.getPriority() != null) {
+            problem.setPriority(dto.getPriority());
+        }
 
         if (dto.getStatus() != null) {
             problem.setStatus(dto.getStatus());
+
+            if ("RESOLVED".equalsIgnoreCase(dto.getStatus())) {
+                problem.setResolvedAt(LocalDateTime.now());
+            } else {
+                problem.setResolvedAt(null);
+            }
         }
 
-        if ("RESOLVED".equalsIgnoreCase(dto.getStatus())) {
-            problem.setResolvedAt(LocalDateTime.now());
-        }
-
-        VillageProblem saved = villageProblemRepository.save(problem);
+        VillageProblem saved =
+                villageProblemRepository.save(problem);
 
         log.info("Village problem updated successfully with ID {}",
                 saved.getId());
 
         return mapper.map(saved, VillageProblemDto.class);
     }
+
 
     @Override
     public void deleteVillageProblem(long id) {

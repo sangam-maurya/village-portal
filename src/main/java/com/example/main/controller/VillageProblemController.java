@@ -1,6 +1,7 @@
 package com.example.main.controller;
 
 import com.example.main.payload.VillageProblemDto;
+import com.example.main.payload.VillageProblemUpdateDto;
 import com.example.main.service.VillageProblemServiceImpl;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -73,7 +74,7 @@ public class VillageProblemController {
     @PutMapping("/update/{id}")
     public ResponseEntity<VillageProblemDto> updateProblem(
             @PathVariable long id,
-            @Valid @RequestBody VillageProblemDto dto) {
+            @Valid @RequestBody VillageProblemUpdateDto dto) {
 
         logger.info("Received request to update village problem with ID: {}", id);
 

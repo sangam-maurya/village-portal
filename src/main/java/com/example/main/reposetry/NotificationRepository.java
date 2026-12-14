@@ -18,4 +18,6 @@ public interface NotificationRepository
     List<Notification> findByUserAndReadFalse(
             VillageUserSignup user);
 
+    void deleteByUser_Id(Long userId);
+
 }

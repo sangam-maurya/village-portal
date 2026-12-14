@@ -84,7 +84,7 @@ public class NewsController {
     }
 
     @DeleteMapping("/admin/news/{id}")
-    public ResponseEntity<Void> deleteNews(
+    public ResponseEntity<String> deleteNews(
             @PathVariable long id) {
 
         logger.info("Received request to delete news with ID: {}", id);
@@ -93,7 +93,7 @@ public class NewsController {
 
         logger.info("News deleted successfully with ID: {}", id);
 
-        return ResponseEntity.noContent().build();
+        return new ResponseEntity<>("News deleted successfully with Id " + id, HttpStatus.OK);
     }
 
     @GetMapping("/news")
