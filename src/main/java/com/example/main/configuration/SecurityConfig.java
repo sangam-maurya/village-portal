@@ -73,6 +73,7 @@ public SecurityFilterChain securityFilterChain(HttpSecurity security) throws Exc
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v2/village/create").hasRole("ADMIN")
                 .requestMatchers("/api/v2/village/find").hasAnyRole("USER" , "ADMIN")
+                .requestMatchers("/api/v2/village/byid/{id}").hasAnyRole("USER" , "ADMIN")
                 .requestMatchers("/api/v2/village/**").hasRole("ADMIN")
                 .requestMatchers("/api/villages/info/create").hasRole("ADMIN")
                 .requestMatchers("/api/v2/problems/create").hasAnyRole("USER", "ADMIN")
