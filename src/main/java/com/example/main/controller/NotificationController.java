@@ -9,7 +9,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/notifications")
@@ -58,16 +60,18 @@ public class NotificationController {
     }
 
     @PatchMapping("/read-all")
-    public ResponseEntity<Void> markAllAsRead(
-            Authentication authentication) {
+    public ResponseEntity<Map<String, Object>> markAllAsRead(Authentication authentication) {
 
         logger.info("Received request to mark all notifications as read for user: {}", authentication.getName());
 
-        notificationService.markAllAsRead(authentication.getName());
+        int updatedCount = notificationService.markAllAsRead(authentication.getName());
 
-        logger.info("All notifications marked as read for user: {}", authentication.getName());
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", updatedCount + " notifications marked as read successfully.");
+        response.put("totalRead", updatedCount);
 
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(response);
     }
 
 }

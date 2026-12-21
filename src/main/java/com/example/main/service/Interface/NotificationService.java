@@ -13,6 +13,6 @@ public interface NotificationService {
     NotificationDto markAsRead(Long notificationId, String username);
 
 
-    void markAllAsRead(String username);
+    int markAllAsRead(String username);
 
 }

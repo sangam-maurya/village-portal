@@ -26,9 +26,7 @@ public class AIUsageLogController {
     @PostMapping
     public ResponseEntity<AIUsageLog> saveUsage(
             @RequestBody AIUsageLog usageLog) {
-
         logger.info("Received request to save AI usage log");
-
         return ResponseEntity.ok(service.saveUsage(usageLog));
     }
 

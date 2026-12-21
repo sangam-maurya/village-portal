@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -82,7 +83,11 @@ public class NotificationServiceImpl implements NotificationService {
                             "Notification not found with id: " + notificationId);
                 });
 
-        notification.setRead(true);
+        // Set read time only when notification is unread
+        if (!notification.isRead()) {
+            notification.setRead(true);
+            notification.setReadAt(LocalDateTime.now());
+        }
 
         Notification savedNotification =
                 notificationRepository.save(notification);
@@ -104,7 +109,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public void markAllAsRead(String username) {
+    public int markAllAsRead(String username) {
 
         logger.info("Marking all notifications as read for user: {}", username);
 
@@ -113,12 +118,21 @@ public class NotificationServiceImpl implements NotificationService {
         List<Notification> notifications =
                 notificationRepository.findByUserAndReadFalse(user);
 
-        notifications.forEach(notification -> notification.setRead(true));
+        LocalDateTime readTime = LocalDateTime.now();
+
+        notifications.forEach(notification -> {
+            notification.setRead(true);
+            notification.setReadAt(readTime);
+        });
 
         notificationRepository.saveAll(notifications);
 
+        int updatedCount = notifications.size();
+
         logger.info("All unread notifications marked as read for user: {}. Count: {}",
-                username, notifications.size());
+                username, updatedCount);
+
+        return updatedCount;
     }
 
 }
