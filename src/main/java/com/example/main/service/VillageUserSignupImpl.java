@@ -77,11 +77,15 @@ public class VillageUserSignupImpl implements VillageUserSignupService {
 
         log.info("Finding user by username: {}", username);
 
-        VillageUserSignup villageUserSignup = villageUserSignupRepository.findByUsername(username)
-                .orElseThrow(() ->
-                        new ResourceNotFound(
-                                "Username is not present " + username));
-        VillageUserSignupDto map = mapper.map(username, VillageUserSignupDto.class);
+        VillageUserSignup villageUserSignup =
+                villageUserSignupRepository.findByUsername(username)
+                        .orElseThrow(() ->
+                                new ResourceNotFound(
+                                        "Username is not present " + username));
+
+        VillageUserSignupDto map =
+                mapper.map(villageUserSignup, VillageUserSignupDto.class);
+
         return map;
     }
 
