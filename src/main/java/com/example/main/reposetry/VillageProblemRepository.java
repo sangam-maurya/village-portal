@@ -11,4 +11,10 @@ public interface VillageProblemRepository extends JpaRepository<VillageProblem, 
     Optional<VillageProblem> findByIdAndReportedBy(long id, String username);
     long countByReportedBy(String username);
     long countByStatus(String status);
+    List<VillageProblem> findTop10ByTitleContainingIgnoreCaseOrDescriptionContainingIgnoreCaseOrCategoryContainingIgnoreCaseOrLocationContainingIgnoreCase(
+            String title,
+            String description,
+            String category,
+            String location
+    );
 }

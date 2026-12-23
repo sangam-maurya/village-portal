@@ -8,5 +8,9 @@ public interface NewsRepository extends JpaRepository<News, Long> {
 
     List<News> findByActiveTrueOrderByPublishedAtDesc();
 
-
+    List<News> findTop10ByActiveTrueAndTitleContainingIgnoreCaseOrActiveTrueAndDescriptionContainingIgnoreCaseOrActiveTrueAndCategoryContainingIgnoreCase(
+            String title,
+            String description,
+            String category
+    );
 }

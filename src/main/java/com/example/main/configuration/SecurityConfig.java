@@ -87,10 +87,12 @@ public SecurityFilterChain securityFilterChain(HttpSecurity security) throws Exc
                 .requestMatchers("/api/v1/users/**").hasAnyRole("USER" , "ADMIN")
                         .requestMatchers("/api/v1/dashboard/**").hasRole("ADMIN")
                         .requestMatchers("api/v1/news/news").hasAnyRole("ADMIN" , "USER")
+                        .requestMatchers("api/v1/news/admin/news/{id}").hasAnyRole("ADMIN" , "USER")
                         .requestMatchers("/api/v1/news/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/schema/**").hasRole("ADMIN")
                         .requestMatchers("/api/v2/village/ai-usage/**").hasRole("ADMIN")
                 .requestMatchers("/api/ai/**").hasAnyRole("USER" , "ADMIN")
+                .requestMatchers("/api/v1/search/**").hasAnyRole("USER" , "ADMIN")
                 .anyRequest().authenticated()
         );
     return security.build();
@@ -107,7 +109,7 @@ public SecurityFilterChain securityFilterChain(HttpSecurity security) throws Exc
         );
 
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                List.of("GET", "POST", "PUT", "PATCH","DELETE", "OPTIONS")
         );
 
         configuration.setAllowedHeaders(List.of("*"));
