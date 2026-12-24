@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: ${SPRING_APPLICATION_NAME:village-portal-backend}
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+
+  jpa:
+    show-sql: ${JPA_SHOW_SQL:false}
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_STARTTLS_ENABLE:true}
+
+  ai:
+    openai:
+      base-url: ${GROQ_BASE_URL:https://api.groq.com/openai}
+      api-key: ${GROQ_API_KEY}
+      chat:
+        completions-path: ${GROQ_COMPLETIONS_PATH:/v1/chat/completions}
+        options:
+          model: ${GROQ_MODEL:openai/gpt-oss-120b}
+
+cloudflare:
+  ai:
+    account-id: ${CLOUDFLARE_ACCOUNT_ID}
+    api-token: ${CLOUDFLARE_API_TOKEN}
+    model: ${CLOUDFLARE_MODEL:@cf/meta/llama-3.1-8b-instruct-fp8-fast}
+
+server:
+  port: ${PORT:${SERVER_PORT:8081}}
+
+springdoc:
+  swagger-ui:
+    path: ${SWAGGER_UI_PATH:/swagger-ui.html}
+
+jwt:
+  algorithm:
+    key: ${JWT_SECRET_KEY}
+  issuer: ${JWT_ISSUER:village-portal}
+  expiry:
+    duration: ${JWT_EXPIRY_DURATION:3600000}
+
+otp:
+  hash:
+    secret: ${OTP_HASH_SECRET}
+
+gemini:
+  api:
+    key: ${GEMINI_API_KEY}
