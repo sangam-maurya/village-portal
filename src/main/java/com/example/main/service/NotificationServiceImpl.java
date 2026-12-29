@@ -134,5 +134,25 @@ public class NotificationServiceImpl implements NotificationService {
 
         return updatedCount;
     }
+    @Override
+    public void createNotification(
+            VillageUserSignup recipient,
+            String title,
+            String message) {
+
+        Notification notification = new Notification();
+
+        notification.setUser(recipient);
+        notification.setTitle(title);
+        notification.setMessage(message);
+        notification.setRead(false);
+
+        notificationRepository.save(notification);
+
+        logger.info(
+                "Notification created successfully for user: {}",
+                recipient.getUsername()
+        );
+    }
 
 }
