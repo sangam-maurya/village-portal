@@ -5,3 +5,5 @@ target
 *.iml*
 .env
 application-local.yml
+# Local development configuration
+application-dev.yml

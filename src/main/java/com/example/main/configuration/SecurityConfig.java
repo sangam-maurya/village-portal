@@ -69,6 +69,10 @@ public SecurityFilterChain securityFilterChain(HttpSecurity security) throws Exc
                                 "/api/v1/schema/government-services/category/**",
                                 "/api/v1/schema/government-services/*"
                         ).permitAll()
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/community/posts/*/images/*"
+                ).permitAll()
                 .requestMatchers("/api/v1/admin/create").hasAnyRole("USER","ADMIN")
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v2/village/create").hasRole("ADMIN")
@@ -93,8 +97,14 @@ public SecurityFilterChain securityFilterChain(HttpSecurity security) throws Exc
                         .requestMatchers("/api/v2/village/ai-usage/**").hasRole("ADMIN")
                 .requestMatchers("/api/ai/**").hasAnyRole("USER" , "ADMIN")
                 .requestMatchers("/api/v1/search/**").hasAnyRole("USER" , "ADMIN")
-                .anyRequest().authenticated()
-        );
+                .requestMatchers("/api/v1/community/posts/**").hasAnyRole("USER" , "ADMIN")
+                .requestMatchers(
+                        "/api/v1/community/posts/*/like",
+                        "/api/v1/community/posts/*/likes").hasAnyRole("USER", "ADMIN")
+                .requestMatchers(
+                        "/api/v1/community/posts/*/comments",
+                        "/api/v1/community/comments/**").hasAnyRole("USER", "ADMIN")
+                .anyRequest().authenticated());
     return security.build();
 }
     @Bean

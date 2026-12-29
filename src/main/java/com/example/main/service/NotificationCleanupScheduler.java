@@ -26,7 +26,7 @@ public class NotificationCleanupScheduler {
     @Transactional
     public void deleteOldReadNotifications() {
 
-        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(1);
+        LocalDateTime cutoff = LocalDateTime.now().minusHours(1);
 
         int deletedCount =
                 notificationRepository.deleteOldReadNotifications(cutoff);
